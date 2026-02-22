@@ -1,64 +1,51 @@
-const knightMoves = function(initialPosition, destination, moveHistory=[], shortestSolution = 100) {
-    //console.log("----------------------------------------");
-    //console.log(initialPosition);
-    //console.log(moveHistory);
-    //console.log("----------------------------------------");
-    if (moveHistory.length > shortestSolution) {
-        return [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+const knightMoves = function(start, destination, moveHistory=[], shortest = 100) {
+    //First check if we aren't checking a route that we know to be too long.
+    if (moveHistory.length>shortest) {
+        return false;
     }
 
-    if (moveHistory.length > 100) {
+    //Check if the destination is faulty
+    if (destination[0]>7 || destination[0]<0 || destination[1]>7 || destination[0]<0) {
         throw Error;
     }
 
-    if (destination[0] < 0 || destination[0] > 7 || destination[1] < 0 || destination[1] >7) {
-        throw Error;
+    let newMoveHistory = moveHistory.slice();   //Copy move history to avoid altering the original
+    newMoveHistory.push(start); //Add current position to move history
+
+    //Check if at destination
+    if (start[0] == destination[0] && start[1] == destination[1]) {
+        return newMoveHistory;
     }
+    
+    let possibleMoves = checkPossibleMoves(start);  //Get 8 possible moves
+    let avalibleMoves = checkDisabledMoves(newMoveHistory, possibleMoves); //Narrow it down to the tiles that ere not visited yet
+    let possibleRoutes = []; //Array for storing various routes to the destination, later used to pick the shortest one
 
-    //check if already at destination
-    //add initialPosition to move history
-    moveHistory.push(initialPosition);
-    //if at destination return move history
-    if (initialPosition[0] == destination[0] && initialPosition[1] == destination[1]) {
-        console.log("FOUND IT");
-        console.log(moveHistory);
-        return moveHistory;
-    }
-    //check possible moves
-    let avalibleMoves = checkPossibleMoves(initialPosition);
-    let possibleMoves = checkDisabledMoves(moveHistory, avalibleMoves);
+    //Go through all moves
+    for (let i=0; i<avalibleMoves.length; i++) {
+        let move = avalibleMoves[i]; //Store the move
+        let possibleRoute = knightMoves(move, destination, newMoveHistory, shortest); //Find a route to the destination
+        //possible Route is false if no route to the destination exists, impossible to reach on first function call, very probable on longer routes that went off track
+        if (possibleRoute != false) {
+            if (possibleRoute.length < shortest) {
+                shortest = possibleRoute.length;   //if found route is shorter than shortest route found, it becomes the new shortest route, to the end we store it's length
+            }
+        }
 
-
-    //if one of possible moves is destination go there immidieatly
-    //for (let i=0; i<possibleMoves.length; i++) {
-    //    if (possibleMoves[i][0] == destination[0] && possibleMoves[i][1] == destination[1]) {
-    //        return knightMoves(possibleMoves[i], destination, moveHistory);
-    //    }
-    //}
-    //else go to all possible locations
-    let allMoveHistories = [];
-    for (let i=0; i<possibleMoves.length; i++) {
-        allMoveHistories[i] = knightMoves(possibleMoves[i], destination, moveHistory, shortestSolution);
-        console.log("--------------");
-        if (shortestSolution > allMoveHistories[i].length) {
-            shortestSolution = allMoveHistories[i].length;
+        if (possibleRoute.length>0) {  //making sure that knightMoves returned an array
+            possibleRoutes.push(possibleRoute);  //storing that route in an array of all possible routes
         }
     }
-    //collect move history for all possible locations
-    //return the shortest one
-    let maxLength = 100;
-    for (let i=0; i<allMoveHistories.length; i++) {
 
-        if (allMoveHistories[i].length < maxLength) {
-            maxLength = allMoveHistories[i].length;
+    //if we stopped searching through routes, lets select the shortest of all stored routes and return it
+    for (let i=0; i<possibleRoutes.length; i++) {
+        if (possibleRoutes[i].length == shortest) {
+            return possibleRoutes[i];
         }
     }
-    for (let i=0; i<allMoveHistories.length; i++) {
-        if (allMoveHistories[i].length == maxLength) {
-            return allMoveHistories[i];
-        }
-    }
-    return "failsafe";
+
+    //failsafe, return false, as if no route exists
+    return false;
 }
 
 const checkPossibleMoves = function(position) {
@@ -113,8 +100,8 @@ const checkDisabledMoves = function (moveHistory, possibleMoves) {
     }
     return arr;
 }
-//console.log(knightMoves([0, 0], [0, 0]));
-//console.log(knightMoves([0, 0], [2, 1]));
-console.log(knightMoves([1, 1], [5, 5]));
-//console.log(knightMoves([6, 6], [7, 7]));
-//console.log(knightMoves([0, 0], [8, 8]));
+
+console.log(knightMoves([0,0],[3,3]));
+console.log(knightMoves([0,0],[1,1]));
+console.log(knightMoves([3,3],[0,0]));
+console.log(knightMoves([0,0],[7,7]));
