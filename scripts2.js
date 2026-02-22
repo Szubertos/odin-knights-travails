@@ -1,5 +1,4 @@
 const knightMoves = function(start, destination, moveHistory=[], shortest = 100) {
-    //console.log(start);
     if (moveHistory.length>shortest) {
         return false;
     }
@@ -11,7 +10,6 @@ const knightMoves = function(start, destination, moveHistory=[], shortest = 100)
     }
 
     if (start[0] == destination[0] && start[1] == destination[1]) {
-        //console.log("found it");
         return newMoveHistory;
     }
     
@@ -33,10 +31,7 @@ const knightMoves = function(start, destination, moveHistory=[], shortest = 100)
     }
 
     for (let i=0; i<moveHistories.length; i++) {
-        //console.log(moveHistories[i].length);
-        //console.log(shortest);
         if (moveHistories[i].length == shortest) {
-            //console.log(moveHistories[i]);
             return moveHistories[i];
         }
     }
@@ -96,20 +91,7 @@ const checkDisabledMoves = function (moveHistory, possibleMoves) {
     return arr;
 }
 
-const testty = function (a, history=[]) {
-    if (a>100) {
-        return history;
-    }
-    history.push(a);
-    let c = testty(a+2, history);
-    //let d = testty(a, b*2, history);
-    console.log(c);
-    //console.log(d);
-    return c;
-
-}
 console.log(knightMoves([0,0],[3,3]));
-console.log("#####################################");
 console.log(knightMoves([0,0],[1,1]));
 console.log(knightMoves([3,3],[4,4]));
 console.log(knightMoves([0,0],[7,7]));
